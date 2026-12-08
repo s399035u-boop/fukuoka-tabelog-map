@@ -47,6 +47,13 @@ input[type=search],select{font:inherit;font-size:16px;width:100%;padding:8px 10p
 .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub{font-size:12px;color:var(--mute)}
 .sc{font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
+.srch{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px}
+#mic{width:44px;height:42px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:grid;place-items:center}
+#mic.on{animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{box-shadow:0 0 0 8px rgba(215,38,30,.25)}}
+@media(prefers-reduced-motion:reduce){#mic.on{animation:none;outline:3px solid #f3b0ac}}
+#hint{font-size:13px;color:var(--mute);min-height:1.2em;margin-top:-4px}
+#hint b{color:var(--red)}
 #more{padding:10px 16px;font-size:13px;color:var(--mute)}
 #map{height:100%}
 .pop b{font-size:15px}.pop a{color:var(--red);font-weight:700}
@@ -60,7 +67,8 @@ input[type=search],select{font:inherit;font-size:16px;width:100%;padding:8px 10p
 <aside id="side">
 <header><h1>福岡 食べログ保存マップ</h1><div id="cnt">読み込み中…</div></header>
 <div class="ctl">
-<input id="q" type="search" placeholder="店名・駅名で検索">
+<div class="srch"><input id="q" type="search" placeholder="例：薬院でイタリアン　天神の寿司 3.5以上" enterkeyhint="search"><button id="mic" type="button" aria-label="声で検索"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+<div id="hint"></div>
 <div id="hubs"></div>
 <div class="row"><select id="g"><option value="">すべてのジャンル</option></select><select id="sort"><option value="s">点数順</option><option value="n">名前順</option></select></div>
 <label class="rng">点数<input id="min" type="range" min="0" max="4.2" step="0.1" value="0"><b id="minv">指定なし</b></label>
@@ -112,7 +120,51 @@ hubs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 gs.addEventListener('change',()=>{st.g=gs.value;render(true)});
 sort.addEventListener('change',()=>{st.sort=sort.value;render(false)});
 min.addEventListener('input',()=>{st.min=+min.value;render(false)});
-let t;q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{st.q=q.value;render(true)},200)});
+const hint=document.getElementById('hint'),mic=document.getElementById('mic');
+const SH={};D.forEach(d=>SH[d.st]=d.h);
+const AL={'博多駅':'博多・祇園','中洲':'中洲川端','西中洲':'中洲川端','春吉':'渡辺通','住吉':'博多・祇園','白金':'薬院','今泉':'薬院','警固':'赤坂','大名':'赤坂','平尾':'西鉄平尾','大濠':'大濠公園・唐人町','唐人町':'大濠公園・唐人町','小倉':'北九州','北九州':'北九州','久留米':'久留米','太宰府':'春日・太宰府','春日':'春日・太宰府','大橋':'高宮・大橋','高宮':'高宮・大橋','西新':'西新・姪浜','姪浜':'西新・姪浜','六本松':'六本松・桜坂','桜坂':'六本松・桜坂','七隈':'七隈・福大','呉服町':'呉服町・千代','祇園':'博多・祇園','てんじん':'天神','やくいん':'薬院','あかさか':'赤坂','はかた':'博多・祇園'};
+const PL=[];H.forEach((h,i)=>{if(h.startsWith('その他'))return;PL.push([h,i]);h.split('・').forEach(x=>PL.push([x,i]))});
+Object.keys(SH).forEach(s=>{if(!/その他/.test(s))PL.push([s,SH[s]])});
+Object.entries(AL).forEach(([k,v])=>PL.push([k,H.indexOf(v)]));
+PL.sort((a,b)=>b[0].length-a[0].length);
+const GW=[['ラーメン・麺','ラーメン|らーめん|拉麺|中華そば|つけ麺|担々麺'],['寿司','寿司|鮨|鮓|すし|スシ|お寿司'],['焼肉・ホルモン','焼肉|やきにく|焼き肉|ホルモン'],['もつ鍋・鍋','もつ鍋|モツ鍋|しゃぶしゃぶ|鍋'],['焼き鳥・鳥料理','焼き鳥|焼鳥|やきとり|水炊き|水たき|鶏|鳥料理'],['洋食・肉料理','洋食|ステーキ|とんかつ|トンカツ|ハンバーグ|鉄板焼き?|肉料理|ハンバーガー'],['カレー','カレー'],['そば・うどん','蕎麦|そば|うどん'],['海鮮','海鮮|魚|牡蠣|カキ'],['和食・日本料理','和食|日本料理|割烹|天ぷら|天麩羅|うなぎ|鰻|おでん|小料理|懐石'],['居酒屋','居酒屋|飲み屋|酒場|立ち飲み'],['イタリアン','イタリアン|イタリア|パスタ|ピザ|ピッツァ'],['フレンチ・ビストロ','フレンチ|ビストロ|フランス'],['中華・アジア','中華|四川|餃子|韓国|タイ料理|エスニック|アジア|台湾'],['バー・ワイン','ワイン|バー'],['カフェ・スイーツ・パン','カフェ|喫茶|スイーツ|パン|ケーキ|甘味|珈琲|コーヒー']].map(([g,w])=>[G.indexOf(g),new RegExp(w)]);
+const z2h=s=>s.replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+let auto={};
+function parse(raw){
+ let s=z2h(raw),hub=-1,g='',mn=0;
+ for(const[w,i]of PL){if(i>=0&&s.includes(w)){hub=i;s=s.split(w).join(' ');break}}
+ for(const[i,re]of GW){const m=s.match(re);if(m){g=String(i);s=s.replace(re,' ');break}}
+ const sm=s.match(/(\d(?:\.\d+)?)\s*点?\s*(以上|超え|オーバー)?/);if(sm&&+sm[1]>=3&&+sm[1]<=5){mn=+sm[1];s=s.replace(sm[0],' ')}
+ if(/高評価|評価(が|の)?高い|点数(が|の)?高い|名店/.test(s)){mn=Math.max(mn,3.5);s=s.replace(/高評価|評価(が|の)?高い|点数(が|の)?高い|名店/,' ')}
+ let rest=s.replace(/屋さん|さん|ところ|とこ|探して|さがして|教えて|おしえて|検索|お店|周辺|近く|あたり|辺り|付近|エリア|おすすめ|美味しい|おいしい|行きたい|食べたい|ある|駅|店|[をでのにはがとへや、。！？!?\s]/g,'');
+ return{hub,g,mn,rest:rest.length>=2?rest:''};
+}
+function cnt0(f){const qq=f.rest.toLowerCase();return D.filter(d=>(f.hub<0||d.h===f.hub)&&(f.g===''||d.g===+f.g)&&(!f.mn||d.s>=f.mn)&&(!qq||d.n.toLowerCase().includes(qq))).length}
+function apply(raw){
+ if(!raw.trim()){if(auto.hub)st.hub=-1;if(auto.g)st.g='';if(auto.mn)st.min=0;auto={};st.q='';hint.textContent='';sync();render(true);return}
+ let f=parse(raw);
+ if(!cnt0(f)){const f2={hub:-1,g:'',mn:0,rest:raw.trim()};if(cnt0(f2))f=f2}
+ auto={hub:f.hub>=0,g:f.g!=='',mn:!!f.mn};
+ st.hub=f.hub;st.g=f.g;st.min=f.mn;st.q=f.rest;
+ const parts=[f.hub>=0?H[f.hub]:'',f.g!==''?G[+f.g]:'',f.mn?f.mn.toFixed(1)+'以上':'',f.rest?'「'+f.rest+'」':''].filter(Boolean);
+ hint.innerHTML=parts.length?'検索：'+parts.map(x=>'<b>'+esc(x)+'</b>').join(' × '):'';
+ sync();render(true);
+}
+function sync(){gs.value=st.g;min.value=st.min}
+let t;q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>apply(q.value),350)});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(t);apply(q.value);q.blur()}});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+mic.addEventListener('click',()=>{
+ if(rec){rec.stop();return}
+ if(!SR){q.focus();hint.textContent='この環境では音声認識が使えません。キーボードのマイクで話してください';return}
+ try{rec=new SR()}catch(e){q.focus();hint.textContent='キーボードのマイクで話してください';return}
+ rec.lang='ja-JP';rec.interimResults=true;rec.maxAlternatives=1;
+ rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;q.value=s;if(e.results[e.results.length-1].isFinal)apply(s)};
+ rec.onerror=e=>{hint.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'マイクの使用が許可されていません。キーボードのマイクで話してください':'聞き取れませんでした。もう一度どうぞ'};
+ rec.onend=()=>{mic.classList.remove('on');rec=null};
+ mic.classList.add('on');hint.textContent='聞いています…（例：薬院でイタリアン）';rec.start();
+});
+hubs.addEventListener('click',()=>{auto.hub=false});gs.addEventListener('change',()=>{auto.g=false});
 list.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;const d=D[+li.dataset.i];map.setView([d.lat,d.lng],17);mk[d.i].openPopup();for(const x of list.querySelectorAll('.sel'))x.classList.remove('sel');li.classList.add('sel')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 render(st.hub>=0||st.g!==''||!!st.q);
