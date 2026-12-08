@@ -158,11 +158,18 @@ mic.addEventListener('click',()=>{
  if(rec){rec.stop();return}
  if(!SR){q.focus();hint.textContent='この環境では音声認識が使えません。キーボードのマイクで話してください';return}
  try{rec=new SR()}catch(e){q.focus();hint.textContent='キーボードのマイクで話してください';return}
- rec.lang='ja-JP';rec.interimResults=true;rec.maxAlternatives=1;
- rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;q.value=s;if(e.results[e.results.length-1].isFinal)apply(s)};
- rec.onerror=e=>{hint.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'マイクの使用が許可されていません。キーボードのマイクで話してください':'聞き取れませんでした。もう一度どうぞ'};
- rec.onend=()=>{mic.classList.remove('on');rec=null};
- mic.classList.add('on');hint.textContent='聞いています…（例：薬院でイタリアン）';rec.start();
+ rec.lang='ja-JP';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+ let got=false,heard='',err='';const to=setTimeout(()=>{try{rec&&rec.stop()}catch(e){}},9000);
+ rec.onstart=()=>{hint.textContent='聞いています…話してください（例：薬院でイタリアン）'};
+ rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;heard=s;q.value=s;hint.textContent='「'+s+'」';if(e.results[e.results.length-1].isFinal){got=true;apply(s)}};
+ rec.onerror=e=>{err=e.error};
+ rec.onend=()=>{clearTimeout(to);mic.classList.remove('on');rec=null;
+  if(got)return;
+  if(heard){apply(heard);return}
+  const M={'not-allowed':'マイクが許可されていません。アドレスバー左のアイコンからマイクを「許可」にしてください','service-not-allowed':'このブラウザでは音声認識が使えません。キーボードの音声入力で話してください','audio-capture':'マイクが見つかりません。Macの設定でChromeのマイク使用を許可してください','network':'音声認識サーバーにつながりません。キーボードの音声入力で話してください','no-speech':'声が聞き取れませんでした。もう一度マイクを押して話してください'};
+  hint.textContent=M[err]||'聞き取れませんでした。もう一度マイクを押して話してください'};
+ mic.classList.add('on');hint.textContent='マイクを準備中…';
+ try{rec.start()}catch(e){mic.classList.remove('on');rec=null;hint.textContent='音声認識を開始できませんでした。キーボードの音声入力で話してください'}
 });
 hubs.addEventListener('click',()=>{auto.hub=false});gs.addEventListener('change',()=>{auto.g=false});
 list.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;const d=D[+li.dataset.i];map.setView([d.lat,d.lng],17);mk[d.i].openPopup();for(const x of list.querySelectorAll('.sel'))x.classList.remove('sel');li.classList.add('sel')});
