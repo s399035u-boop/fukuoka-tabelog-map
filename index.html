@@ -152,24 +152,29 @@ function apply(raw){
 }
 function sync(){gs.value=st.g;min.value=st.min}
 let t;q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>apply(q.value),350)});
+q.addEventListener('search',()=>{clearTimeout(t);apply(q.value)});
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(t);apply(q.value);q.blur()}});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,live=false,to=0;
 const MSG={'not-allowed':'マイクが許可されていません。アドレスバー左のアイコンからマイクを「許可」にしてください','service-not-allowed':'このブラウザでは音声認識が使えません。キーボードの音声入力で話してください','audio-capture':'マイクが見つかりません。Macの設定でChromeのマイク使用を許可してください','network':'音声認識サーバーにつながりません。キーボードの音声入力で話してください','no-speech':'声が聞き取れませんでした。もう一度マイクを押して話してください'};
 function finish(msg){clearTimeout(to);const r=rec;rec=null;live=false;mic.classList.remove('on');if(r){r.onresult=r.onerror=r.onend=r.onstart=null;try{r.abort()}catch(e){}}if(msg!=null)hint.textContent=msg}
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function resetSearch(){clearTimeout(t);q.value='';st.q='';st.hub=-1;st.g='';st.min=0;auto={};sync();render(true)}
+function kbd(msg){q.focus();hint.textContent=msg}
 mic.addEventListener('click',()=>{
- if(live){finish('');return}
- if(!SR){q.focus();hint.textContent='この環境では音声認識が使えません。キーボードのマイクで話してください';return}
- let r;try{r=new SR()}catch(e){q.focus();hint.textContent='キーボードのマイクで話してください';return}
+ finish();resetSearch();
+ if(!SR||(IOS&&STANDALONE)){kbd(IOS?'キーボードの🎤（マイク）を押して話してください':'この環境では音声認識が使えません。キーボードの音声入力で話してください');return}
+ let r;try{r=new SR()}catch(e){kbd('キーボードの🎤（マイク）を押して話してください');return}
  rec=r;live=true;let heard='',err='';
  r.lang='ja-JP';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
  r.onstart=()=>{if(rec===r)hint.textContent='聞いています…話してください（例：薬院でイタリアン）'};
  r.onresult=e=>{if(rec!==r)return;let s='';for(const x of e.results)s+=x[0].transcript;heard=s;q.value=s;hint.textContent='「'+s+'」';
   if(e.results[e.results.length-1].isFinal){finish();apply(s)}};
- r.onerror=e=>{err=e.error};
- r.onend=()=>{if(rec!==r)return;if(heard){finish();apply(heard)}else finish(MSG[err]||'聞き取れませんでした。もう一度マイクを押して話してください')};
+ r.onerror=e=>{err=e.error;if(rec===r&&IOS&&err!=='no-speech'&&err!=='aborted'){finish();kbd((err==='service-not-allowed'||err==='not-allowed'?'iPadの設定で「Siriと音声入力」またはマイクが許可されていない可能性があります。':'')+'キーボードの🎤を押して話してください（'+err+'）')}};
+ r.onend=()=>{if(rec!==r)return;if(heard){finish();apply(heard)}else finish((MSG[err]||'聞き取れませんでした。もう一度マイクを押して話してください')+(err?'（'+err+'）':''))};
  to=setTimeout(()=>{if(rec!==r)return;if(heard){finish();apply(heard)}else finish('聞き取れませんでした。もう一度マイクを押して話してください')},9000);
  mic.classList.add('on');hint.textContent='マイクを準備中…';
- try{r.start()}catch(e){finish('音声認識を開始できませんでした。キーボードの音声入力で話してください')}
+ try{r.start()}catch(e){finish();kbd('キーボードの🎤を押して話してください')}
 });
 hubs.addEventListener('click',()=>{auto.hub=false});gs.addEventListener('change',()=>{auto.g=false});
 list.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;const d=D[+li.dataset.i];map.setView([d.lat,d.lng],17);mk[d.i].openPopup();for(const x of list.querySelectorAll('.sel'))x.classList.remove('sel');li.classList.add('sel')});
