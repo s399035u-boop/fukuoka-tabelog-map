@@ -153,23 +153,23 @@ function apply(raw){
 function sync(){gs.value=st.g;min.value=st.min}
 let t;q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>apply(q.value),350)});
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(t);apply(q.value);q.blur()}});
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,live=false,to=0;
+const MSG={'not-allowed':'マイクが許可されていません。アドレスバー左のアイコンからマイクを「許可」にしてください','service-not-allowed':'このブラウザでは音声認識が使えません。キーボードの音声入力で話してください','audio-capture':'マイクが見つかりません。Macの設定でChromeのマイク使用を許可してください','network':'音声認識サーバーにつながりません。キーボードの音声入力で話してください','no-speech':'声が聞き取れませんでした。もう一度マイクを押して話してください'};
+function finish(msg){clearTimeout(to);const r=rec;rec=null;live=false;mic.classList.remove('on');if(r){r.onresult=r.onerror=r.onend=r.onstart=null;try{r.abort()}catch(e){}}if(msg!=null)hint.textContent=msg}
 mic.addEventListener('click',()=>{
- if(rec){rec.stop();return}
+ if(live){finish('');return}
  if(!SR){q.focus();hint.textContent='この環境では音声認識が使えません。キーボードのマイクで話してください';return}
- try{rec=new SR()}catch(e){q.focus();hint.textContent='キーボードのマイクで話してください';return}
- rec.lang='ja-JP';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
- let got=false,heard='',err='';const to=setTimeout(()=>{try{rec&&rec.stop()}catch(e){}},9000);
- rec.onstart=()=>{hint.textContent='聞いています…話してください（例：薬院でイタリアン）'};
- rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;heard=s;q.value=s;hint.textContent='「'+s+'」';if(e.results[e.results.length-1].isFinal){got=true;apply(s)}};
- rec.onerror=e=>{err=e.error};
- rec.onend=()=>{clearTimeout(to);mic.classList.remove('on');rec=null;
-  if(got)return;
-  if(heard){apply(heard);return}
-  const M={'not-allowed':'マイクが許可されていません。アドレスバー左のアイコンからマイクを「許可」にしてください','service-not-allowed':'このブラウザでは音声認識が使えません。キーボードの音声入力で話してください','audio-capture':'マイクが見つかりません。Macの設定でChromeのマイク使用を許可してください','network':'音声認識サーバーにつながりません。キーボードの音声入力で話してください','no-speech':'声が聞き取れませんでした。もう一度マイクを押して話してください'};
-  hint.textContent=M[err]||'聞き取れませんでした。もう一度マイクを押して話してください'};
+ let r;try{r=new SR()}catch(e){q.focus();hint.textContent='キーボードのマイクで話してください';return}
+ rec=r;live=true;let heard='',err='';
+ r.lang='ja-JP';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+ r.onstart=()=>{if(rec===r)hint.textContent='聞いています…話してください（例：薬院でイタリアン）'};
+ r.onresult=e=>{if(rec!==r)return;let s='';for(const x of e.results)s+=x[0].transcript;heard=s;q.value=s;hint.textContent='「'+s+'」';
+  if(e.results[e.results.length-1].isFinal){finish();apply(s)}};
+ r.onerror=e=>{err=e.error};
+ r.onend=()=>{if(rec!==r)return;if(heard){finish();apply(heard)}else finish(MSG[err]||'聞き取れませんでした。もう一度マイクを押して話してください')};
+ to=setTimeout(()=>{if(rec!==r)return;if(heard){finish();apply(heard)}else finish('聞き取れませんでした。もう一度マイクを押して話してください')},9000);
  mic.classList.add('on');hint.textContent='マイクを準備中…';
- try{rec.start()}catch(e){mic.classList.remove('on');rec=null;hint.textContent='音声認識を開始できませんでした。キーボードの音声入力で話してください'}
+ try{r.start()}catch(e){finish('音声認識を開始できませんでした。キーボードの音声入力で話してください')}
 });
 hubs.addEventListener('click',()=>{auto.hub=false});gs.addEventListener('change',()=>{auto.g=false});
 list.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;const d=D[+li.dataset.i];map.setView([d.lat,d.lng],17);mk[d.i].openPopup();for(const x of list.querySelectorAll('.sel'))x.classList.remove('sel');li.classList.add('sel')});
