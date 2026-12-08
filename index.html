@@ -101,7 +101,7 @@ let cur=[],needFit=false;
 const phone=()=>matchMedia('(max-width:700px)').matches;
 function fitCur(){if(cur.length)map.fitBounds(L.latLngBounds(cur.map(d=>[d.lat,d.lng])),{padding:[30,30],maxZoom:16});needFit=false}
 function showMap(on,then){document.body.classList.toggle('mapview',on);if(on){if(location.hash!=='#map')history.pushState(null,'','#map');requestAnimationFrame(()=>{map.invalidateSize();if(then)then();else if(needFit)fitCur();labels()})}else if(location.hash==='#map')history.back()}
-function labels(){lab.clearLayers();if(map.getZoom()<15)return;const b=map.getBounds().pad(.1),box=[];let n=0;const vis=cur.filter(d=>b.contains([d.lat,d.lng])).sort((a,c)=>c.s-a.s);for(const d of vis){const p=map.latLngToContainerPoint([d.lat,d.lng]),w=d.n.length*12+12,r={x1:p.x+5,y1:p.y-10,x2:p.x+5+w,y2:p.y+10};if(box.some(q=>r.x1<q.x2&&r.x2>q.x1&&r.y1<q.y2&&r.y2>q.y1))continue;box.push(r);lab.addLayer(L.tooltip({permanent:true,direction:'right',offset:[7,0],className:'lbl',interactive:false}).setLatLng([d.lat,d.lng]).setContent(esc(d.n)));if(++n>=250)break}}
+function labels(){lab.clearLayers();if(map.getZoom()<15)return;const b=map.getBounds().pad(.1);for(const d of cur){if(!b.contains([d.lat,d.lng]))continue;lab.addLayer(L.tooltip({permanent:true,direction:'right',offset:[7,0],className:'lbl',interactive:false}).setLatLng([d.lat,d.lng]).setContent(esc(d.n)))}}
 map.on('moveend',labels);
 function render(fit){
  const qq=st.q.trim().toLowerCase();
