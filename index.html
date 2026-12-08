@@ -41,7 +41,15 @@ input[type=search],select{font:inherit;font-size:16px;width:100%;padding:8px 10p
 #hubs button small{color:var(--mute);margin-left:3px}
 #hubs button.on small{color:#cfc7bf}
 #list{flex:1;overflow-y:auto;margin:0;padding:0;list-style:none}
-#list li{padding:9px 16px;border-bottom:1px solid #f1ece7;cursor:pointer;display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center}
+#list li{padding:9px 16px;border-bottom:1px solid #f1ece7;cursor:pointer;display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;gap:10px;align-items:center}
+.x{font:inherit;font-size:12px;color:var(--mute);background:none;border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-height:32px;cursor:pointer}
+.x:hover{color:var(--red);border-color:var(--red)}
+.pop .del{margin-top:8px;font:inherit;font-size:13px;color:var(--red);background:#fff;border:1px solid var(--red);border-radius:6px;padding:6px 10px;cursor:pointer}
+#hidlink,#hidhead{color:var(--mute);font-size:13px;display:block!important;text-align:center}
+#hidhead{color:var(--ink);font-weight:700;text-align:left}
+#toast{position:fixed;z-index:2000;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 12px 10px 16px;display:none;align-items:center;gap:14px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:calc(100vw - 24px)}
+#toast.on{display:flex}
+#toast button{font:inherit;font-weight:700;color:#ffb3ae;background:none;border:0;padding:6px;cursor:pointer;white-space:nowrap}
 #list li:hover,#list li.sel{background:#fbf3f2}
 .dot{width:10px;height:10px;border-radius:50%}
 .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -74,12 +82,13 @@ input[type=search],select{font:inherit;font-size:16px;width:100%;padding:8px 10p
 </aside>
 <div id="map"></div>
 <button id="back" type="button">‹ 一覧に戻る</button>
+<div id="toast" role="status"><span id="tmsg"></span><button id="undo" type="button">元に戻す</button></div>
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const COL=["#8c5a2b","#e0a100","#d7261e","#2e8b57","#1f5fa8","#c2571a","#b8336a","#7a4b9a","#355c7d","#1e9bb0","#6d2e46","#8b1e1e","#5b7d2b","#d46a8a","#b07d00","#e07b9b","#7d7d7d"];
-const D=R.map((r,i)=>({i,n:r[0],g:r[1],h:r[2],st:S[r[3]],s:r[4],u:'https://tabelog.com/fukuoka/'+r[5]+'/',lat:r[6],lng:r[7]}));
+const D=R.map((r,i)=>({i,n:r[0],g:r[1],h:r[2],st:S[r[3]],s:r[4],p:r[5],u:'https://tabelog.com/fukuoka/'+r[5]+'/',lat:r[6],lng:r[7]}));
 const st={hub:-1,g:'',q:'',min:0,sort:'s'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('fkmap')||'{}'))}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -88,7 +97,10 @@ L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom
 const layer=L.layerGroup().addTo(map);
 const lab=L.layerGroup().addTo(map);
 const mk=D.map(d=>{const m=L.circleMarker([d.lat,d.lng],{radius:d.s>=3.7?8:6,color:'#fff',weight:1.5,fillColor:COL[d.g],fillOpacity:.92});
-m.bindPopup(`<div class="pop"><b>${esc(d.n)}</b><br>${esc(G[d.g])}・${esc(d.st)}駅（${esc(H[d.h])}）<br>点数 <b>${d.s?d.s.toFixed(2):'—'}</b><br><a href="${esc(d.u)}" target="_blank" rel="noopener">食べログで見る ›</a></div>`);return m});
+m.bindPopup(`<div class="pop"><b>${esc(d.n)}</b><br>${esc(G[d.g])}・${esc(d.st)}駅（${esc(H[d.h])}）<br>点数 <b>${d.s?d.s.toFixed(2):'—'}</b><br><a href="${esc(d.u)}" target="_blank" rel="noopener">食べログで見る ›</a><br><button class="del" type="button" data-del="${d.i}">この店を削除</button></div>`);return m});
+const SB='https://usdgadreruepqphqlcno.supabase.co/rest/v1/fkmap_hidden',SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZGdhZHJlcnVlcHFwaHFsY25vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4MzIyNDAsImV4cCI6MjA5ODQwODI0MH0.FRqyp1b2Jg5Fcf70b9nRNaPtnyPmXFNYaPyNhqqRGD4',SH_={apikey:SK,Authorization:'Bearer '+SK};
+let hid=new Set(),showHid=false;try{hid=new Set(JSON.parse(localStorage.getItem('fkhid')||'[]'))}catch(e){}
+const saveHid=()=>{try{localStorage.setItem('fkhid',JSON.stringify([...hid]))}catch(e){}};
 const hubCount=H.map((_,i)=>D.filter(d=>d.h===i).length);
 const hubOrder=H.map((_,i)=>i).sort((a,b)=>hubCount[b]-hubCount[a]);
 const hubs=document.getElementById('hubs');
@@ -105,14 +117,17 @@ function labels(){lab.clearLayers();if(map.getZoom()<15)return;const b=map.getBo
 map.on('moveend',labels);
 function render(fit){
  const qq=st.q.trim().toLowerCase();
- cur=D.filter(d=>(st.hub<0||d.h===st.hub)&&(st.g===''||d.g===+st.g)&&(d.s>=st.min||st.min==0)&&(!qq||d.n.toLowerCase().includes(qq)||d.st.includes(qq)||H[d.h].includes(qq)));
+ cur=D.filter(d=>!hid.has(d.p)&&(st.hub<0||d.h===st.hub)&&(st.g===''||d.g===+st.g)&&(d.s>=st.min||st.min==0)&&(!qq||d.n.toLowerCase().includes(qq)||d.st.includes(qq)||H[d.h].includes(qq)));
  cur.sort(st.sort==='s'?(a,b)=>b.s-a.s:(a,b)=>a.n.localeCompare(b.n,'ja'));
  layer.clearLayers();cur.forEach(d=>layer.addLayer(mk[d.i]));
  for(const b of hubs.children)b.classList.toggle('on',+b.dataset.h===st.hub);
  minv.textContent=st.min>0?(+st.min).toFixed(1)+'+':'指定なし';
- cnt.textContent=`${cur.length}件を表示／保存 ${D.length}件`;
+ cnt.textContent=`${cur.length}件を表示／保存 ${D.length-D.filter(d=>hid.has(d.p)).length}件`;
+ const row=(d,b)=>`<li data-i="${d.i}"><span class="dot" style="background:${COL[d.g]}"></span><div><div class="nm">${esc(d.n)}</div><div class="sub">${esc(G[d.g])}・${esc(d.st)}</div></div><span class="sc">${d.s?d.s.toFixed(2):'—'}</span>${b}</li>`;
+ const hidD=D.filter(d=>hid.has(d.p));
+ if(showHid){list.innerHTML='<li id="hidhead" data-back="1">‹ 一覧に戻る　削除した店 '+hidD.length+'件</li>'+hidD.map(d=>row(d,`<button class="x" type="button" data-res="${d.i}">戻す</button>`)).join('')+(hidD.length?'':'<li id="more">削除した店はありません</li>');labels();return}
  const shown=cur.slice(0,300);
- list.innerHTML=shown.map(d=>`<li data-i="${d.i}"><span class="dot" style="background:${COL[d.g]}"></span><div><div class="nm">${esc(d.n)}</div><div class="sub">${esc(G[d.g])}・${esc(d.st)}</div></div><span class="sc">${d.s?d.s.toFixed(2):'—'}</span></li>`).join('')+(cur.length>300?`<li id="more">ほか${cur.length-300}件は地図上に表示中（絞り込むと一覧に出ます）</li>`:'')+(cur.length?'':'<li id="more">該当する店がありません。条件をゆるめてください。</li>');
+ list.innerHTML=shown.map(d=>row(d,`<button class="x" type="button" data-del="${d.i}">削除</button>`)).join('')+(hidD.length?`<li id="hidlink" data-showhid="1">削除した店（${hidD.length}件）を見る・戻す</li>`:'')+(cur.length>300?`<li id="more">ほか${cur.length-300}件は地図上に表示中（絞り込むと一覧に出ます）</li>`:'')+(cur.length?'':'<li id="more">該当する店がありません。条件をゆるめてください。</li>');
  if(fit&&cur.length){if(phone()&&!document.body.classList.contains('mapview'))needFit=true;else fitCur()}
  labels();
  try{localStorage.setItem('fkmap',JSON.stringify(st))}catch(e){}
@@ -160,8 +175,20 @@ document.getElementById('openmap').addEventListener('click',()=>showMap(true));
 document.getElementById('back').addEventListener('click',()=>showMap(false));
 addEventListener('popstate',()=>{if(location.hash!=='#map')document.body.classList.remove('mapview')});
 if(location.hash==='#map')history.replaceState(null,'',location.pathname);
-list.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;const d=D[+li.dataset.i];const go=()=>{map.setView([d.lat,d.lng],17);mk[d.i].openPopup()};if(phone())showMap(true,go);else go();for(const x of list.querySelectorAll('.sel'))x.classList.remove('sel');li.classList.add('sel')});
+const toastEl=document.getElementById('toast'),tmsg=document.getElementById('tmsg');let tt,last=null;
+function toast(msg,d){tmsg.textContent=msg;last=d;document.getElementById('undo').style.display=d?'':'none';toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),6000)}
+async function sbLoad(){try{const r=await fetch(SB+'?select=path',{headers:SH_,cache:'no-store'});if(!r.ok)throw 0;const a=await r.json();hid=new Set(a.map(x=>x.path));saveHid();render(false)}catch(e){}}
+async function hide(d){hid.add(d.p);saveHid();map.closePopup();render(false);toast('「'+d.n+'」を削除しました',d);try{const r=await fetch(SB,{method:'POST',headers:{...SH_,'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({path:d.p,name:d.n})});if(!r.ok)throw 0}catch(e){toast('この端末では削除しましたが、保存に失敗しました。通信を確認してください',null)}}
+async function unhide(d){hid.delete(d.p);saveHid();render(false);toast('「'+d.n+'」を戻しました',null);try{await fetch(SB+'?path=eq.'+encodeURIComponent(d.p),{method:'DELETE',headers:SH_})}catch(e){}}
+document.getElementById('undo').addEventListener('click',()=>{if(last){const d=last;last=null;toastEl.classList.remove('on');unhide(d)}});
+map.on('popupopen',e=>{const b=e.popup.getElement().querySelector('.del');if(b)b.onclick=()=>hide(D[+b.dataset.del])});
+list.addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(x){e.stopPropagation();hide(D[+x.dataset.del]);return}
+ const rs=e.target.closest('[data-res]');if(rs){unhide(D[+rs.dataset.res]);return}
+ if(e.target.closest('[data-showhid]')){showHid=true;render(false);list.scrollTop=0;return}
+ if(e.target.closest('[data-back]')){showHid=false;render(false);return}
+ const li=e.target.closest('li[data-i]');if(showHid)return;if(!li)return;const d=D[+li.dataset.i];const go=()=>{map.setView([d.lat,d.lng],17);mk[d.i].openPopup()};if(phone())showMap(true,go);else go();for(const x of list.querySelectorAll('.sel'))x.classList.remove('sel');li.classList.add('sel')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+sbLoad();
 render(st.hub>=0||st.g!==''||!!st.q);
 }
 </script>
