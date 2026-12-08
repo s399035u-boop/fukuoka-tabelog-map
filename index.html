@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>福岡 食べログ保存マップ</title>
+<meta name="theme-color" content="#d7261e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="福岡グルメ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a personal eating map of Fukuoka
+   IDEA a yatai-lit city map; the saved list is the side panel
+   PICTURE the map itself, full height; dots coloured by genre
+   COLOUR ink #1b1714, lantern red #d7261e, white panel
+   TYPE Zen Kaku Gothic New
+   LAYOUT laptop: panel 360px left + map; phone: map top 55%, list below */
+:root{--bg:#fff;--ink:#1b1714;--mute:#6b625b;--line:#e6e0da;--red:#d7261e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-columns:380px minmax(0,1fr);overflow:hidden}
+#side{display:flex;flex-direction:column;border-right:1px solid var(--line);height:100%;overflow:hidden}
+header{background:var(--red);color:#fff;padding:14px 16px 12px}
+h1{margin:0;font-size:22px;line-height:1.1;letter-spacing:-.01em}
+#cnt{font-size:13px;opacity:.9;margin-top:4px}
+.ctl{padding:12px 16px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+input[type=search],select{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid #cfc7bf;border-radius:8px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rng{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.rng input{flex:1;accent-color:var(--red)}
+.rng b{color:var(--ink);font-size:15px;min-width:3.2em;text-align:right}
+#hubs{display:flex;flex-wrap:wrap;gap:6px}
+#hubs button{font:inherit;font-size:13px;border:1px solid #cfc7bf;background:#fff;border-radius:99px;padding:4px 10px;cursor:pointer;color:var(--ink)}
+#hubs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#hubs button small{color:var(--mute);margin-left:3px}
+#hubs button.on small{color:#cfc7bf}
+#list{flex:1;overflow-y:auto;margin:0;padding:0;list-style:none}
+#list li{padding:9px 16px;border-bottom:1px solid #f1ece7;cursor:pointer;display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center}
+#list li:hover,#list li.sel{background:#fbf3f2}
+.dot{width:10px;height:10px;border-radius:50%}
+.nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:12px;color:var(--mute)}
+.sc{font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
+#more{padding:10px 16px;font-size:13px;color:var(--mute)}
+#map{height:100%}
+.pop b{font-size:15px}.pop a{color:var(--red);font-weight:700}
+.leaflet-tooltip.lbl{background:rgba(255,255,255,.92);border:0;box-shadow:0 0 0 1px rgba(0,0,0,.08);border-radius:4px;padding:1px 5px;font:700 12px/1.3 "Zen Kaku Gothic New",sans-serif;color:#1b1714;white-space:nowrap}
+.leaflet-tooltip.lbl::before{display:none}
+.leaflet-popup-content{font-family:inherit;margin:10px 12px}
+@media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:52% 48%}#map{grid-row:1}#side{grid-row:2;border-right:0;border-top:1px solid var(--line)}header{padding:8px 16px}h1{font-size:18px}.ctl{padding:8px 16px;gap:8px}#hubs{flex-wrap:nowrap;overflow-x:auto}#hubs button{flex:none}}
+</style>
+</head>
+<body>
+<aside id="side">
+<header><h1>福岡 食べログ保存マップ</h1><div id="cnt">読み込み中…</div></header>
+<div class="ctl">
+<input id="q" type="search" placeholder="店名・駅名で検索">
+<div id="hubs"></div>
+<div class="row"><select id="g"><option value="">すべてのジャンル</option></select><select id="sort"><option value="s">点数順</option><option value="n">名前順</option></select></div>
+<label class="rng">点数<input id="min" type="range" min="0" max="4.2" step="0.1" value="0"><b id="minv">指定なし</b></label>
+</div>
+<ul id="list"></ul>
+</aside>
+<div id="map"></div>
+<script src="data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const COL=["#8c5a2b","#e0a100","#d7261e","#2e8b57","#1f5fa8","#c2571a","#b8336a","#7a4b9a","#355c7d","#1e9bb0","#6d2e46","#8b1e1e","#5b7d2b","#d46a8a","#b07d00","#e07b9b","#7d7d7d"];
+const D=R.map((r,i)=>({i,n:r[0],g:r[1],h:r[2],st:S[r[3]],s:r[4],u:'https://tabelog.com/fukuoka/'+r[5]+'/',lat:r[6],lng:r[7]}));
+const st={hub:-1,g:'',q:'',min:0,sort:'s'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('fkmap')||'{}'))}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const map=L.map('map',{preferCanvas:true}).setView([33.588,130.402],14);
+L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>'}).addTo(map);
+const layer=L.layerGroup().addTo(map);
+const lab=L.layerGroup().addTo(map);
+const mk=D.map(d=>{const m=L.circleMarker([d.lat,d.lng],{radius:d.s>=3.7?8:6,color:'#fff',weight:1.5,fillColor:COL[d.g],fillOpacity:.92});
+m.bindPopup(`<div class="pop"><b>${esc(d.n)}</b><br>${esc(G[d.g])}・${esc(d.st)}駅（${esc(H[d.h])}）<br>点数 <b>${d.s?d.s.toFixed(2):'—'}</b><br><a href="${esc(d.u)}" target="_blank" rel="noopener">食べログで見る ›</a></div>`);return m});
+const hubCount=H.map((_,i)=>D.filter(d=>d.h===i).length);
+const hubOrder=H.map((_,i)=>i).sort((a,b)=>hubCount[b]-hubCount[a]);
+const hubs=document.getElementById('hubs');
+hubs.innerHTML=`<button data-h="-1">すべて<small>${D.length}</small></button>`+hubOrder.map(i=>`<button data-h="${i}">${esc(H[i])}<small>${hubCount[i]}</small></button>`).join('');
+const gs=document.getElementById('g');
+gs.innerHTML+=G.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join('');
+const q=document.getElementById('q'),min=document.getElementById('min'),minv=document.getElementById('minv'),sort=document.getElementById('sort'),list=document.getElementById('list'),cnt=document.getElementById('cnt');
+q.value=st.q;gs.value=st.g;min.value=st.min;sort.value=st.sort;
+let cur=[];
+function labels(){lab.clearLayers();if(map.getZoom()<15)return;const b=map.getBounds().pad(.1),box=[];let n=0;const vis=cur.filter(d=>b.contains([d.lat,d.lng])).sort((a,c)=>c.s-a.s);for(const d of vis){const p=map.latLngToContainerPoint([d.lat,d.lng]),w=d.n.length*12+12,r={x1:p.x+5,y1:p.y-10,x2:p.x+5+w,y2:p.y+10};if(box.some(q=>r.x1<q.x2&&r.x2>q.x1&&r.y1<q.y2&&r.y2>q.y1))continue;box.push(r);lab.addLayer(L.tooltip({permanent:true,direction:'right',offset:[7,0],className:'lbl',interactive:false}).setLatLng([d.lat,d.lng]).setContent(esc(d.n)));if(++n>=250)break}}
+map.on('moveend',labels);
+function render(fit){
+ const qq=st.q.trim().toLowerCase();
+ cur=D.filter(d=>(st.hub<0||d.h===st.hub)&&(st.g===''||d.g===+st.g)&&(d.s>=st.min||st.min==0)&&(!qq||d.n.toLowerCase().includes(qq)||d.st.includes(qq)||H[d.h].includes(qq)));
+ cur.sort(st.sort==='s'?(a,b)=>b.s-a.s:(a,b)=>a.n.localeCompare(b.n,'ja'));
+ layer.clearLayers();cur.forEach(d=>layer.addLayer(mk[d.i]));
+ for(const b of hubs.children)b.classList.toggle('on',+b.dataset.h===st.hub);
+ minv.textContent=st.min>0?(+st.min).toFixed(1)+'+':'指定なし';
+ cnt.textContent=`${cur.length}件を表示／保存 ${D.length}件`;
+ const shown=cur.slice(0,300);
+ list.innerHTML=shown.map(d=>`<li data-i="${d.i}"><span class="dot" style="background:${COL[d.g]}"></span><div><div class="nm">${esc(d.n)}</div><div class="sub">${esc(G[d.g])}・${esc(d.st)}</div></div><span class="sc">${d.s?d.s.toFixed(2):'—'}</span></li>`).join('')+(cur.length>300?`<li id="more">ほか${cur.length-300}件は地図上に表示中（絞り込むと一覧に出ます）</li>`:'')+(cur.length?'':'<li id="more">該当する店がありません。条件をゆるめてください。</li>');
+ if(fit&&cur.length){map.fitBounds(L.latLngBounds(cur.map(d=>[d.lat,d.lng])),{padding:[30,30],maxZoom:16})}
+ labels();
+ try{localStorage.setItem('fkmap',JSON.stringify(st))}catch(e){}
+}
+hubs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.hub=+b.dataset.h;render(true)});
+gs.addEventListener('change',()=>{st.g=gs.value;render(true)});
+sort.addEventListener('change',()=>{st.sort=sort.value;render(false)});
+min.addEventListener('input',()=>{st.min=+min.value;render(false)});
+let t;q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{st.q=q.value;render(true)},200)});
+list.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;const d=D[+li.dataset.i];map.setView([d.lat,d.lng],17);mk[d.i].openPopup();for(const x of list.querySelectorAll('.sel'))x.classList.remove('sel');li.classList.add('sel')});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+render(st.hub>=0||st.g!==''||!!st.q);
+}
+</script>
+</body>
+</html>
