@@ -163,7 +163,7 @@ function resetSearch(){clearTimeout(t);q.value='';st.q='';st.hub=-1;st.g='';st.m
 function kbd(msg){q.focus();hint.textContent=msg}
 mic.addEventListener('click',()=>{
  finish();resetSearch();
- if(!SR||(IOS&&STANDALONE)){kbd(IOS?'キーボードの🎤（マイク）を押して話してください':'この環境では音声認識が使えません。キーボードの音声入力で話してください');return}
+ if(!SR||(IOS&&(STANDALONE||/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent)))){kbd(IOS?'キーボードの🎤（マイク）を押して話してください':'この環境では音声認識が使えません。キーボードの音声入力で話してください');return}
  let r;try{r=new SR()}catch(e){kbd('キーボードの🎤（マイク）を押して話してください');return}
  rec=r;live=true;let heard='',err='';
  r.lang='ja-JP';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
