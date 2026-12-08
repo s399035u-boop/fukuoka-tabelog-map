@@ -47,11 +47,7 @@ input[type=search],select{font:inherit;font-size:16px;width:100%;padding:8px 10p
 .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub{font-size:12px;color:var(--mute)}
 .sc{font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
-.srch{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px}
-#mic{width:44px;height:42px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:grid;place-items:center}
-#mic.on{animation:pl 1s ease-in-out infinite}
-@keyframes pl{50%{box-shadow:0 0 0 8px rgba(215,38,30,.25)}}
-@media(prefers-reduced-motion:reduce){#mic.on{animation:none;outline:3px solid #f3b0ac}}
+.srch{display:block}
 #hint{font-size:13px;color:var(--mute);min-height:1.2em;margin-top:-4px}
 #hint b{color:var(--red)}
 #more{padding:10px 16px;font-size:13px;color:var(--mute)}
@@ -61,14 +57,14 @@ input[type=search],select{font:inherit;font-size:16px;width:100%;padding:8px 10p
 .leaflet-tooltip.lbl::before{display:none}
 .leaflet-popup-content{font-family:inherit;margin:10px 12px}
 #openmap,#back{display:none}
-@media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:100%}#map{display:none}#side{grid-row:1;border-right:0}body.mapview #map{display:block;position:fixed!important;inset:0;height:auto;z-index:5}#back{position:fixed;z-index:1000;top:calc(10px + env(safe-area-inset-top,0px));right:10px;font-family:inherit;font-weight:700;font-size:15px;line-height:1;padding:12px 16px;border:0;border-radius:99px;background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}body.mapview #back{display:block}#openmap{display:block;margin-left:auto;font-family:inherit;font-weight:700;font-size:14px;line-height:1;padding:9px 14px;min-height:36px;border:0;border-radius:99px;background:#fff;color:var(--red);cursor:pointer}header{padding:8px 12px 8px 16px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}h1{font-size:16px}#cnt{margin:0;font-size:12px;order:3;width:100%}.ctl{padding:8px 12px;gap:6px}input[type=search],select{padding:6px 10px}#mic{width:40px;height:38px}.srch{grid-template-columns:minmax(0,1fr) 40px}#hint{margin-top:-2px;font-size:12px}#hint:empty{display:none}#hubs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}#hubs button{flex:none;padding:3px 9px}.rng{font-size:12px}#list li{padding:9px 12px;gap:8px}.sub{font-size:11px}}
+@media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:100%}#map{display:none}#side{grid-row:1;border-right:0}body.mapview #map{display:block;position:fixed!important;inset:0;height:auto;z-index:5}#back{position:fixed;z-index:1000;top:calc(10px + env(safe-area-inset-top,0px));right:10px;font-family:inherit;font-weight:700;font-size:15px;line-height:1;padding:12px 16px;border:0;border-radius:99px;background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}body.mapview #back{display:block}#openmap{display:block;margin-left:auto;font-family:inherit;font-weight:700;font-size:14px;line-height:1;padding:9px 14px;min-height:36px;border:0;border-radius:99px;background:#fff;color:var(--red);cursor:pointer}header{padding:8px 12px 8px 16px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}h1{font-size:16px}#cnt{margin:0;font-size:12px;order:3;width:100%}.ctl{padding:8px 12px;gap:6px}input[type=search],select{padding:6px 10px}#hint{margin-top:-2px;font-size:12px}#hint:empty{display:none}#hubs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}#hubs button{flex:none;padding:3px 9px}.rng{font-size:12px}#list li{padding:9px 12px;gap:8px}.sub{font-size:11px}}
 </style>
 </head>
 <body>
 <aside id="side">
 <header><h1>福岡 食べログ保存マップ</h1><div id="cnt">読み込み中…</div><button id="openmap" type="button">マップを開く</button></header>
 <div class="ctl">
-<div class="srch"><input id="q" type="search" placeholder="例：薬院でイタリアン　天神の寿司 3.5以上" enterkeyhint="search"><button id="mic" type="button" aria-label="声で検索"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+<div class="srch"><input id="q" type="search" placeholder="例：薬院でイタリアン（キーボードのマイクで話せます）" enterkeyhint="search"></div>
 <div id="hint"></div>
 <div id="hubs"></div>
 <div class="row"><select id="g"><option value="">すべてのジャンル</option></select><select id="sort"><option value="s">点数順</option><option value="n">名前順</option></select></div>
@@ -125,7 +121,7 @@ hubs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 gs.addEventListener('change',()=>{st.g=gs.value;render(true)});
 sort.addEventListener('change',()=>{st.sort=sort.value;render(false)});
 min.addEventListener('input',()=>{st.min=+min.value;render(false)});
-const hint=document.getElementById('hint'),mic=document.getElementById('mic');
+const hint=document.getElementById('hint');
 const SH={};D.forEach(d=>SH[d.st]=d.h);
 const AL={'博多駅':'博多・祇園','中洲':'中洲川端','西中洲':'中洲川端','春吉':'渡辺通','住吉':'博多・祇園','白金':'薬院','今泉':'薬院','警固':'赤坂','大名':'赤坂','平尾':'西鉄平尾','大濠':'大濠公園・唐人町','唐人町':'大濠公園・唐人町','小倉':'北九州','北九州':'北九州','久留米':'久留米','太宰府':'春日・太宰府','春日':'春日・太宰府','大橋':'高宮・大橋','高宮':'高宮・大橋','西新':'西新・姪浜','姪浜':'西新・姪浜','六本松':'六本松・桜坂','桜坂':'六本松・桜坂','七隈':'七隈・福大','呉服町':'呉服町・千代','祇園':'博多・祇園','てんじん':'天神','やくいん':'薬院','あかさか':'赤坂','はかた':'博多・祇園'};
 const PL=[];H.forEach((h,i)=>{if(h.startsWith('その他'))return;PL.push([h,i]);h.split('・').forEach(x=>PL.push([x,i]))});
@@ -159,28 +155,6 @@ function sync(){gs.value=st.g;min.value=st.min}
 let t;q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>apply(q.value),350)});
 q.addEventListener('search',()=>{clearTimeout(t);apply(q.value)});
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(t);apply(q.value);q.blur()}});
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,live=false,to=0;
-const MSG={'not-allowed':'マイクが許可されていません。アドレスバー左のアイコンからマイクを「許可」にしてください','service-not-allowed':'このブラウザでは音声認識が使えません。キーボードの音声入力で話してください','audio-capture':'マイクが見つかりません。Macの設定でChromeのマイク使用を許可してください','network':'音声認識サーバーにつながりません。キーボードの音声入力で話してください','no-speech':'声が聞き取れませんでした。もう一度マイクを押して話してください'};
-function finish(msg){clearTimeout(to);const r=rec;rec=null;live=false;mic.classList.remove('on');if(r){r.onresult=r.onerror=r.onend=r.onstart=null;try{r.abort()}catch(e){}}if(msg!=null)hint.textContent=msg}
-const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-function resetSearch(){clearTimeout(t);q.value='';st.q='';st.hub=-1;st.g='';st.min=0;auto={};sync();render(true)}
-function kbd(msg){q.focus();hint.textContent=msg}
-mic.addEventListener('click',()=>{
- finish();resetSearch();
- if(!SR||(IOS&&(STANDALONE||/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent)))){kbd(IOS?'キーボードの🎤（マイク）を押して話してください':'この環境では音声認識が使えません。キーボードの音声入力で話してください');return}
- let r;try{r=new SR()}catch(e){kbd('キーボードの🎤（マイク）を押して話してください');return}
- rec=r;live=true;let heard='',err='';
- r.lang='ja-JP';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
- r.onstart=()=>{if(rec===r)hint.textContent='聞いています…話してください（例：薬院でイタリアン）'};
- r.onresult=e=>{if(rec!==r)return;let s='';for(const x of e.results)s+=x[0].transcript;heard=s;q.value=s;hint.textContent='「'+s+'」';
-  if(e.results[e.results.length-1].isFinal){finish();apply(s)}};
- r.onerror=e=>{err=e.error;if(rec===r&&IOS&&err!=='no-speech'&&err!=='aborted'){finish();kbd((err==='service-not-allowed'||err==='not-allowed'?'iPadの設定で「Siriと音声入力」またはマイクが許可されていない可能性があります。':'')+'キーボードの🎤を押して話してください（'+err+'）')}};
- r.onend=()=>{if(rec!==r)return;if(heard){finish();apply(heard)}else finish((MSG[err]||'聞き取れませんでした。もう一度マイクを押して話してください')+(err?'（'+err+'）':''))};
- to=setTimeout(()=>{if(rec!==r)return;if(heard){finish();apply(heard)}else finish('聞き取れませんでした。もう一度マイクを押して話してください')},9000);
- mic.classList.add('on');hint.textContent='マイクを準備中…';
- try{r.start()}catch(e){finish();kbd('キーボードの🎤を押して話してください')}
-});
 hubs.addEventListener('click',()=>{auto.hub=false});gs.addEventListener('change',()=>{auto.g=false});
 document.getElementById('openmap').addEventListener('click',()=>showMap(true));
 document.getElementById('back').addEventListener('click',()=>showMap(false));
