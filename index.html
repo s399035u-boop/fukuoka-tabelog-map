@@ -51,6 +51,12 @@ input[type=search],select{font:inherit;font-size:16px;width:100%;padding:8px 10p
 #toast.on{display:flex}
 #toast button{font:inherit;font-weight:700;color:#ffb3ae;background:none;border:0;padding:6px;cursor:pointer;white-space:nowrap}
 #list li:hover,#list li.sel{background:#fbf3f2}
+#scenes{display:flex;flex-wrap:wrap;gap:6px}
+#scenes button{font:inherit;font-size:13px;border:1px solid #f0c9c6;background:#fff7f6;border-radius:99px;padding:4px 10px;cursor:pointer;color:var(--red)}
+#scenes button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.why{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:3px}
+.why span{font-size:11px;line-height:1.5;padding:0 6px;border-radius:4px;background:#fbeceb;color:#a3201a}
+.why span.bud{background:#f1ece7;color:var(--mute)}
 .dot{width:10px;height:10px;border-radius:50%}
 .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub{font-size:12px;color:var(--mute)}
@@ -65,17 +71,18 @@ input[type=search],select{font:inherit;font-size:16px;width:100%;padding:8px 10p
 .leaflet-tooltip.lbl::before{display:none}
 .leaflet-popup-content{font-family:inherit;margin:10px 12px}
 #openmap,#back{display:none}
-@media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:100%}#map{display:none}#side{grid-row:1;border-right:0}body.mapview #map{display:block;position:fixed!important;inset:0;height:auto;z-index:5}#back{position:fixed;z-index:1000;top:calc(10px + env(safe-area-inset-top,0px));right:10px;font-family:inherit;font-weight:700;font-size:15px;line-height:1;padding:12px 16px;border:0;border-radius:99px;background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}body.mapview #back{display:block}#openmap{display:block;margin-left:auto;font-family:inherit;font-weight:700;font-size:14px;line-height:1;padding:9px 14px;min-height:36px;border:0;border-radius:99px;background:#fff;color:var(--red);cursor:pointer}header{padding:8px 12px 8px 16px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}h1{font-size:16px}#cnt{margin:0;font-size:12px;order:3;width:100%}.ctl{padding:8px 12px;gap:6px}input[type=search],select{padding:6px 10px}#hint{margin-top:-2px;font-size:12px}#hint:empty{display:none}#hubs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}#hubs button{flex:none;padding:3px 9px}.rng{font-size:12px}#list li{padding:9px 12px;gap:8px}.sub{font-size:11px}}
+@media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:100%}#map{display:none}#side{grid-row:1;border-right:0}body.mapview #map{display:block;position:fixed!important;inset:0;height:auto;z-index:5}#back{position:fixed;z-index:1000;top:calc(10px + env(safe-area-inset-top,0px));right:10px;font-family:inherit;font-weight:700;font-size:15px;line-height:1;padding:12px 16px;border:0;border-radius:99px;background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}body.mapview #back{display:block}#openmap{display:block;margin-left:auto;font-family:inherit;font-weight:700;font-size:14px;line-height:1;padding:9px 14px;min-height:36px;border:0;border-radius:99px;background:#fff;color:var(--red);cursor:pointer}header{padding:8px 12px 8px 16px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}h1{font-size:16px}#cnt{margin:0;font-size:12px;order:3;width:100%}.ctl{padding:8px 12px;gap:6px}input[type=search],select{padding:6px 10px}#hint{margin-top:-2px;font-size:12px}#hint:empty{display:none}#hubs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}#hubs button,#scenes button{flex:none;padding:3px 9px}#scenes{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.rng{font-size:12px}#list li{padding:9px 12px;gap:8px}.sub{font-size:11px}}
 </style>
 </head>
 <body>
 <aside id="side">
 <header><h1>福岡 食べログ保存マップ</h1><div id="cnt">読み込み中…</div><button id="openmap" type="button">マップを開く</button></header>
 <div class="ctl">
-<div class="srch"><input id="q" type="search" placeholder="例：薬院でイタリアン（キーボードのマイクで話せます）" enterkeyhint="search"></div>
+<div class="srch"><input id="q" type="search" placeholder="例：薬院でデート向けの落ち着いたイタリアン" enterkeyhint="search"></div>
 <div id="hint"></div>
 <div id="hubs"></div>
-<div class="row"><select id="g"><option value="">すべてのジャンル</option></select><select id="sort"><option value="s">点数順</option><option value="n">名前順</option></select></div>
+<div id="scenes"></div>
+<div class="row"><select id="g"><option value="">すべてのジャンル</option></select><select id="sort"><option value="r">おすすめ順</option><option value="s">点数順</option><option value="n">名前順</option></select></div>
 <label class="rng">点数<input id="min" type="range" min="0" max="4.2" step="0.1" value="0"><b id="minv">指定なし</b></label>
 </div>
 <ul id="list"></ul>
@@ -88,16 +95,55 @@ input[type=search],select{font:inherit;font-size:16px;width:100%;padding:8px 10p
 <script>
 {
 const COL=["#8c5a2b","#e0a100","#d7261e","#2e8b57","#1f5fa8","#c2571a","#b8336a","#7a4b9a","#355c7d","#1e9bb0","#6d2e46","#8b1e1e","#5b7d2b","#d46a8a","#b07d00","#e07b9b","#7d7d7d"];
-const D=R.map((r,i)=>({i,n:r[0],g:r[1],h:r[2],st:S[r[3]],s:r[4],p:r[5],u:'https://tabelog.com/fukuoka/'+r[5]+'/',lat:r[6],lng:r[7]}));
-const st={hub:-1,g:'',q:'',min:0,sort:'s'};
+const D=R.map((r,i)=>({i,n:r[0],g:r[1],h:r[2],st:S[r[3]],s:r[4],p:r[5],u:'https://tabelog.com/fukuoka/'+r[5]+'/',lat:r[6],lng:r[7],t:typeof T!=='undefined'&&T[i]?T[i][0]:'',bd:typeof T!=='undefined'&&T[i]?T[i][1]:-1,bl:typeof T!=='undefined'&&T[i]?T[i][2]:-1,m:0,why:[]}));
+const st={hub:-1,g:'',q:'',min:0,sort:'s',scT:[],scC:[],yen:0};
 try{Object.assign(st,JSON.parse(localStorage.getItem('fkmap')||'{}'))}catch(e){}
+const TL={F:'家族向け',Y:'友人と',D:'デート向き',O:'一人OK',S:'接待向き',E:'宴会可',P:'個室あり',K:'貸切可',C:'カウンター',Z:'座敷',W:'ソファー席',T:'テラス',Q:'立ち飲み',I:'落ち着いた',X:'おしゃれ',V:'席が広い',H:'隠れ家',L:'景色◎',J:'日本酒',j:'日本酒こだわり',N:'ワイン',n:'ワインこだわり',U:'焼酎',A:'カクテル',B:'子連れOK',b:'子連れ不可',G:'喫煙可',R:'予約可',M:'百名店',9:'深夜営業'};
+const XL={cheap:'お手頃',mid:'ほどよい価格',lux:'高級',lunch:'ランチあり'};
+const SC=[
+['デート',/デート|カップル|彼女と|彼氏と|二人で|ふたりで|2人で/,{D:4,X:2,I:2,H:1,L:2,C:1,n:1,Q:-3,G:-1}],
+['接待',/接待|会食|商談|取引先|目上/,{S:4,P:3,I:2,R:1,M:1,Q:-4,G:-1},{lux:2,cheap:-2}],
+['記念日',/記念日|誕生日|特別な日|お祝い|祝い/,{D:2,L:2,X:2,I:2,R:2,P:1},{lux:2}],
+['一人',/一人|ひとり|1人|１人|おひとり|ソロ|サク飲み|さく飲み|サクッと|さくっと|ちょい飲み|ちょっと一杯/,{O:4,C:3,Q:1,E:-1}],
+['友人と',/友達|友だち|友人|仲間|同僚/,{Y:4,E:1}],
+['大人数',/大人数|宴会|飲み会|歓迎会|送別会|歓送迎会|忘年会|新年会|団体|打ち上げ|大勢/,{E:4,K:2,P:2,Z:1,V:1,C:-1}],
+['家族・子連れ',/家族|子連れ|子ども|子供|こども|キッズ|ファミリー/,{F:4,B:4,Z:2,W:1,V:1,G:-3,Q:-4,b:-9}],
+['女子会',/女子会/,{X:3,I:1,Y:2,P:1}],
+['個室',/個室/,{P:5}],
+['カウンター',/カウンター/,{C:5}],
+['座敷',/お座敷|座敷/,{Z:5}],
+['テラス',/テラス|屋外/,{T:5}],
+['落ち着いた',/落ち着い|落ちつい|静か|しっぽり|大人の|大人っぽい|ゆっくり/,{I:4,H:1,Q:-2}],
+['おしゃれ',/おしゃれ|オシャレ|お洒落|映え|雰囲気(が|の)?(いい|良い)/,{X:4,I:1}],
+['隠れ家',/隠れ家|かくれが/,{H:5}],
+['景色',/景色|夜景|眺め|海が見え/,{L:5}],
+['日本酒',/日本酒|地酒/,{J:3,j:2}],
+['ワイン',/ワイン/,{N:3,n:2}],
+['焼酎',/焼酎/,{U:4}],
+['立ち飲み',/立ち飲み|立ち呑み|立呑み?|せんべろ/,{Q:5},{cheap:1}],
+['お手頃',/安い|安く|安め|リーズナブル|コスパ|気軽|カジュアル|お手頃|手頃/,{},{cheap:3,mid:1,lux:-3}],
+['高級',/高級|贅沢|ご褒美|奮発|特別感/,{M:1},{lux:4,cheap:-3}],
+['深夜',/深夜|夜遅く|遅い時間|遅くまで|二次会|２次会|〆|シメ/,{9:4}],
+['喫煙可',/喫煙|タバコ|たばこ|煙草/,{G:5}],
+['ランチ',/ランチ|お昼|昼ごはん|昼飯/,{},{lunch:4}],
+['百名店',/百名店|名店/,{M:5}],
+['予約可',/予約でき|予約可/,{R:3}]];
+const CHIP=['デート','接待','一人','大人数','家族・子連れ','個室','落ち着いた','お手頃','高級','深夜'];
+const xf={cheap:d=>d.bd>=0&&d.bd<3,mid:d=>d.bd>=3&&d.bd<6,lux:d=>d.bd>=10,lunch:d=>d.bl>=0};
+const yenTxt=v=>v>=1?'￥'+(v*1000).toLocaleString()+'〜':'〜￥999';
+const scActive=()=>[...new Set([...st.scT,...st.scC])].filter(i=>SC[i]);
+function scoreScene(d,act){let m=0;const why=[];
+ for(const i of act){const [,,w,x]=SC[i];for(const c in w)if(d.t.includes(c)){m+=w[c];if(w[c]>0&&!why.includes(TL[c]))why.push(TL[c])}
+  if(x)for(const k in x)if(xf[k](d)){m+=x[k];if(x[k]>1&&!why.includes(XL[k]))why.push(XL[k])}}
+ if(st.yen){const lunch=act.some(i=>SC[i][0]==='ランチ'),b=lunch?d.bl:d.bd;if(b>=0){if(b<=st.yen){m+=b>=st.yen*.4?3:1;why.push('予算内')}else m-=4}}
+ d.m=m;d.why=why;return m}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const map=L.map('map',{preferCanvas:true}).setView([33.588,130.402],14);
 L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>'}).addTo(map);
 const layer=L.layerGroup().addTo(map);
 const lab=L.layerGroup().addTo(map);
 const mk=D.map(d=>{const m=L.circleMarker([d.lat,d.lng],{radius:d.s>=3.7?8:6,color:'#fff',weight:1.5,fillColor:COL[d.g],fillOpacity:.92});
-m.bindPopup(`<div class="pop"><b>${esc(d.n)}</b><br>${esc(G[d.g])}・${esc(d.st)}駅（${esc(H[d.h])}）<br>点数 <b>${d.s?d.s.toFixed(2):'—'}</b><br><a href="${esc(d.u)}" target="_blank" rel="noopener">食べログで見る ›</a><br><button class="del" type="button" data-del="${d.i}">この店を削除</button></div>`);return m});
+m.bindPopup(`<div class="pop"><b>${esc(d.n)}</b><br>${esc(G[d.g])}・${esc(d.st)}駅（${esc(H[d.h])}）<br>点数 <b>${d.s?d.s.toFixed(2):'—'}</b>${d.bd>=0?'　夜 '+yenTxt(d.bd):''}${d.bl>=0?'　昼 '+yenTxt(d.bl):''}<br>${d.t?'<div class="why">'+[...d.t].filter(c=>TL[c]&&c!=='b').map(c=>'<span>'+esc(TL[c])+'</span>').join('')+'</div>':''}<a href="${esc(d.u)}" target="_blank" rel="noopener">食べログで見る ›</a><br><button class="del" type="button" data-del="${d.i}">この店を削除</button></div>`);return m});
 const SB='https://usdgadreruepqphqlcno.supabase.co/rest/v1/fkmap_hidden',SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzZGdhZHJlcnVlcHFwaHFsY25vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4MzIyNDAsImV4cCI6MjA5ODQwODI0MH0.FRqyp1b2Jg5Fcf70b9nRNaPtnyPmXFNYaPyNhqqRGD4',SH_={apikey:SK,Authorization:'Bearer '+SK};
 let hid=new Set(),showHid=false;try{hid=new Set(JSON.parse(localStorage.getItem('fkhid')||'[]'))}catch(e){}
 const saveHid=()=>{try{localStorage.setItem('fkhid',JSON.stringify([...hid]))}catch(e){}};
@@ -105,6 +151,11 @@ const hubCount=H.map((_,i)=>D.filter(d=>d.h===i).length);
 const hubOrder=H.map((_,i)=>i).sort((a,b)=>hubCount[b]-hubCount[a]);
 const hubs=document.getElementById('hubs');
 hubs.innerHTML=`<button data-h="-1">すべて<small>${D.length}</small></button>`+hubOrder.map(i=>`<button data-h="${i}">${esc(H[i])}<small>${hubCount[i]}</small></button>`).join('');
+const scenes=document.getElementById('scenes');
+scenes.innerHTML=CHIP.map(n=>{const i=SC.findIndex(x=>x[0]===n);return `<button type="button" data-sc="${i}">${esc(n)}</button>`}).join('');
+scenes.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.sc;
+ if(scActive().includes(i)){st.scC=st.scC.filter(x=>x!==i);st.scT=st.scT.filter(x=>x!==i)}else st.scC.push(i);
+ if(scActive().length){if(st.sort==='s')st.sort='r'}else if(st.sort==='r')st.sort='s';sort.value=st.sort;render(true)});
 const gs=document.getElementById('g');
 gs.innerHTML+=G.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join('');
 const q=document.getElementById('q'),min=document.getElementById('min'),minv=document.getElementById('minv'),sort=document.getElementById('sort'),list=document.getElementById('list'),cnt=document.getElementById('cnt');
@@ -117,13 +168,16 @@ function labels(){lab.clearLayers();if(map.getZoom()<15)return;const b=map.getBo
 map.on('moveend',labels);
 function render(fit){
  const qq=st.q.trim().toLowerCase();
- cur=D.filter(d=>!hid.has(d.p)&&(st.hub<0||d.h===st.hub)&&(st.g===''||d.g===+st.g)&&(d.s>=st.min||st.min==0)&&(!qq||d.n.toLowerCase().includes(qq)||d.st.includes(qq)||H[d.h].includes(qq)));
- cur.sort(st.sort==='s'?(a,b)=>b.s-a.s:(a,b)=>a.n.localeCompare(b.n,'ja'));
+ const act=scActive(),useSc=act.length>0||st.yen>0;
+ cur=D.filter(d=>!hid.has(d.p)&&(st.hub<0||d.h===st.hub)&&(st.g===''||d.g===+st.g)&&(d.s>=st.min||st.min==0)&&(!qq||d.n.toLowerCase().includes(qq)||d.st.includes(qq)||H[d.h].includes(qq))&&(!useSc||scoreScene(d,act)>0));
+ if(!useSc)D.forEach(d=>{d.m=0;d.why=[]});
+ cur.sort(st.sort==='n'?(a,b)=>a.n.localeCompare(b.n,'ja'):st.sort==='r'&&useSc?(a,b)=>b.m-a.m||b.s-a.s:(a,b)=>b.s-a.s);
+ for(const b of scenes.children)b.classList.toggle('on',act.includes(+b.dataset.sc));
  layer.clearLayers();cur.forEach(d=>layer.addLayer(mk[d.i]));
  for(const b of hubs.children)b.classList.toggle('on',+b.dataset.h===st.hub);
  minv.textContent=st.min>0?(+st.min).toFixed(1)+'+':'指定なし';
  cnt.textContent=`${cur.length}件を表示／保存 ${D.length-D.filter(d=>hid.has(d.p)).length}件`;
- const row=(d,b)=>`<li data-i="${d.i}"><span class="dot" style="background:${COL[d.g]}"></span><div><div class="nm">${esc(d.n)}</div><div class="sub">${esc(G[d.g])}・${esc(d.st)}</div></div><span class="sc">${d.s?d.s.toFixed(2):'—'}</span>${b}</li>`;
+ const row=(d,b)=>`<li data-i="${d.i}"><span class="dot" style="background:${COL[d.g]}"></span><div><div class="nm">${esc(d.n)}</div><div class="sub">${esc(G[d.g])}・${esc(d.st)}${d.bd>=0?'・夜'+yenTxt(d.bd):''}</div>${d.why.length?'<div class="why">'+d.why.slice(0,4).map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':''}</div><span class="sc">${d.s?d.s.toFixed(2):'—'}</span>${b}</li>`;
  const hidD=D.filter(d=>hid.has(d.p));
  if(showHid){list.innerHTML='<li id="hidhead" data-back="1">‹ 一覧に戻る　削除した店 '+hidD.length+'件</li>'+hidD.map(d=>row(d,`<button class="x" type="button" data-res="${d.i}">戻す</button>`)).join('')+(hidD.length?'':'<li id="more">削除した店はありません</li>');labels();return}
  const shown=cur.slice(0,300);
@@ -147,22 +201,26 @@ const GW=[['ラーメン・麺','ラーメン|らーめん|拉麺|中華そば|�
 const z2h=s=>s.replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
 let auto={};
 function parse(raw){
- let s=z2h(raw),hub=-1,g='',mn=0;
+ let s=z2h(raw),hub=-1,g='',mn=0,sc=[],yen=0;
+ const ym=s.match(/(\d+(?:\.\d+)?)\s*(万|千)?\s*円/);if(ym){yen=+ym[1]*(ym[2]==='万'?10:ym[2]==='千'?1:.001);if(yen<0.5)yen=0;s=s.replace(ym[0],' ').replace(/以内|まで|以下|くらい|ぐらい|程度|前後/,' ')}
+ SC.forEach(([,re],i)=>{if(re.test(s)){sc.push(i);s=s.replace(new RegExp(re.source,'g'),' ')}});
  for(const[w,i]of PL){if(i>=0&&s.includes(w)){hub=i;s=s.split(w).join(' ');break}}
  for(const[i,re]of GW){const m=s.match(re);if(m){g=String(i);s=s.replace(re,' ');break}}
- const sm=s.match(/(\d(?:\.\d+)?)\s*点?\s*(以上|超え|オーバー)?/);if(sm&&+sm[1]>=3&&+sm[1]<=5){mn=+sm[1];s=s.replace(sm[0],' ')}
+ const sm=s.match(/(\d\.\d+|\d(?=\s*点))\s*点?\s*(以上|超え|オーバー)?/);if(sm&&+sm[1]>=3&&+sm[1]<=5){mn=+sm[1];s=s.replace(sm[0],' ')}
  if(/高評価|評価(が|の)?高い|点数(が|の)?高い|名店/.test(s)){mn=Math.max(mn,3.5);s=s.replace(/高評価|評価(が|の)?高い|点数(が|の)?高い|名店/,' ')}
- let rest=s.replace(/屋さん|さん|ところ|とこ|探して|さがして|教えて|おしえて|検索|お店|周辺|近く|あたり|辺り|付近|エリア|おすすめ|美味しい|おいしい|行きたい|食べたい|ある|駅|店|[をでのにはがとへや、。！？!?\s]/g,'');
- return{hub,g,mn,rest:rest.length>=2?rest:''};
+ let rest=s.replace(/屋さん|さん|ところ|とこ|探して|さがして|教えて|おしえて|検索|お店|周辺|近く|あたり|辺り|付近|エリア|おすすめ|美味しい|おいしい|行きたい|食べたい|ある|駅|店|向け|向き|使える|雰囲気|シチュエーション|ような|感じ|できる|したい|いい|良い|ところ|場所|飲める|食べられる|[をでのにはがとへや、。！？!?\s]/g,'');
+ if(/^[ぁ-んー]{1,4}$/.test(rest))rest='';
+ return{hub,g,mn,sc,yen,rest:rest.length>=2?rest:''};
 }
 function cnt0(f){const qq=f.rest.toLowerCase();return D.filter(d=>(f.hub<0||d.h===f.hub)&&(f.g===''||d.g===+f.g)&&(!f.mn||d.s>=f.mn)&&(!qq||d.n.toLowerCase().includes(qq))).length}
 function apply(raw){
- if(!raw.trim()){if(auto.hub)st.hub=-1;if(auto.g)st.g='';if(auto.mn)st.min=0;auto={};st.q='';hint.textContent='';sync();render(true);return}
+ if(!raw.trim()){if(auto.hub)st.hub=-1;if(auto.g)st.g='';if(auto.mn)st.min=0;auto={};st.q='';st.scT=[];st.yen=0;if(!scActive().length&&st.sort==='r')st.sort='s';sort.value=st.sort;hint.textContent='';sync();render(true);return}
  let f=parse(raw);
- if(!cnt0(f)){const f2={hub:-1,g:'',mn:0,rest:raw.trim()};if(cnt0(f2))f=f2}
+ if(!cnt0(f)){const f2={hub:-1,g:'',mn:0,sc:[],yen:0,rest:raw.trim()};if(cnt0(f2))f=f2}
  auto={hub:f.hub>=0,g:f.g!=='',mn:!!f.mn};
- st.hub=f.hub;st.g=f.g;st.min=f.mn;st.q=f.rest;
- const parts=[f.hub>=0?H[f.hub]:'',f.g!==''?G[+f.g]:'',f.mn?f.mn.toFixed(1)+'以上':'',f.rest?'「'+f.rest+'」':''].filter(Boolean);
+ st.hub=f.hub;st.g=f.g;st.min=f.mn;st.q=f.rest;st.scT=f.sc;st.yen=f.yen;
+ if(scActive().length||f.yen){if(st.sort==='s')st.sort='r'}else if(st.sort==='r')st.sort='s';sort.value=st.sort;
+ const parts=[f.hub>=0?H[f.hub]:'',f.g!==''?G[+f.g]:'',f.mn?f.mn.toFixed(1)+'以上':'',...f.sc.map(i=>SC[i][0]),f.yen?'夜'+(f.yen>=1?'￥'+(f.yen*1000).toLocaleString():'')+'以内':'',f.rest?'「'+f.rest+'」':''].filter(Boolean);
  hint.innerHTML=parts.length?'検索：'+parts.map(x=>'<b>'+esc(x)+'</b>').join(' × '):'';
  sync();render(true);
 }
