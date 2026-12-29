@@ -24,25 +24,31 @@
 :root{--bg:#fff;--ink:#1b1714;--mute:#6b625b;--line:#e6e0da;--red:#d7261e}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-columns:380px minmax(0,1fr);overflow:hidden}
+body{font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-columns:400px minmax(0,1fr);overflow:hidden}
+@media(min-width:1400px){body{grid-template-columns:440px minmax(0,1fr)}}
 #side{display:flex;flex-direction:column;border-right:1px solid var(--line);height:100%;overflow:hidden}
-header{background:var(--red);color:#fff;padding:14px 16px 12px}
-h1{margin:0;font-size:22px;line-height:1.1;letter-spacing:-.01em}
-#cnt{font-size:13px;opacity:.9;margin-top:4px}
-.ctl{padding:12px 16px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
-input[type=search],select{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid #cfc7bf;border-radius:8px;background:#fff;color:var(--ink)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rng{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+header{background:var(--red);color:#fff;padding:10px 16px;display:flex;align-items:baseline;gap:10px}
+h1{margin:0;font-size:18px;line-height:1.2;letter-spacing:-.01em;white-space:nowrap}
+#cnt{font-size:12px;opacity:.9;margin-left:auto;white-space:nowrap}
+.ctl{padding:10px 14px;display:grid;gap:8px;border-bottom:1px solid var(--line);background:#fcfaf8;box-shadow:0 2px 6px rgba(0,0,0,.04);position:relative;z-index:1}
+input[type=search],select{font:inherit;font-size:14px;width:100%;padding:7px 10px;border:1px solid #cfc7bf;border-radius:8px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1.15fr 1.15fr .9fr;gap:6px}
+.row select{padding:6px 6px;font-size:13px}
+#hubs{display:none!important}
+.rng{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute)}
 .rng input{flex:1;accent-color:var(--red)}
-.rng b{color:var(--ink);font-size:15px;min-width:3.2em;text-align:right}
+.rng b{color:var(--ink);font-size:13px;min-width:3.6em;text-align:right}
 #hubs{display:flex;flex-wrap:wrap;gap:6px}
 #hubs button{font:inherit;font-size:13px;border:1px solid #cfc7bf;background:#fff;border-radius:99px;padding:4px 10px;cursor:pointer;color:var(--ink)}
 #hubs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 #hubs button small{color:var(--mute);margin-left:3px}
 #hubs button.on small{color:#cfc7bf}
 #list{flex:1;overflow-y:auto;margin:0;padding:0;list-style:none}
-#list li{padding:9px 16px;border-bottom:1px solid #f1ece7;cursor:pointer;display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;gap:10px;align-items:center}
-.x{font:inherit;font-size:12px;color:var(--mute);background:none;border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-height:32px;cursor:pointer}
+#list li{padding:10px 14px 10px 16px;border-bottom:1px solid #f1ece7;cursor:pointer;display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;border-left:3px solid transparent}
+.rt{display:flex;align-items:center;gap:6px}
+#list li .x{display:none}
+#list li:hover .x,#list li.sel .x{display:block}
+.x{font:inherit;font-size:11px;color:var(--mute);background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 7px;cursor:pointer}
 .x:hover{color:var(--red);border-color:var(--red)}
 .pop .del{margin-top:8px;font:inherit;font-size:13px;color:var(--red);background:#fff;border:1px solid var(--red);border-radius:6px;padding:6px 10px;cursor:pointer}
 #hidlink,#hidhead{color:var(--mute);font-size:13px;display:block!important;text-align:center}
@@ -50,19 +56,22 @@ input[type=search],select{font:inherit;font-size:16px;width:100%;padding:8px 10p
 #toast{position:fixed;z-index:2000;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 12px 10px 16px;display:none;align-items:center;gap:14px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:calc(100vw - 24px)}
 #toast.on{display:flex}
 #toast button{font:inherit;font-weight:700;color:#ffb3ae;background:none;border:0;padding:6px;cursor:pointer;white-space:nowrap}
-#list li:hover,#list li.sel{background:#fbf3f2}
-#scenes{display:flex;flex-wrap:wrap;gap:6px}
-#scenes button{font:inherit;font-size:13px;border:1px solid #f0c9c6;background:#fff7f6;border-radius:99px;padding:4px 10px;cursor:pointer;color:var(--red)}
+#list li:hover{background:#fbf6f4}
+#list li.sel{background:#fbeeec;border-left-color:var(--red)}
+#scenes{display:flex;flex-wrap:wrap;gap:5px}
+#scenes button{font:inherit;font-size:12px;line-height:1.4;border:1px solid #f0c9c6;background:#fff;border-radius:99px;padding:3px 9px;cursor:pointer;color:var(--red)}
 #scenes button.on{background:var(--red);color:#fff;border-color:var(--red)}
 .why{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:3px}
 .why span{font-size:11px;line-height:1.5;padding:0 6px;border-radius:4px;background:#fbeceb;color:#a3201a}
 .why span.bud{background:#f1ece7;color:var(--mute)}
-.dot{width:10px;height:10px;border-radius:50%}
-.nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sub{font-size:12px;color:var(--mute)}
-.sc{font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
+.dot{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.08)}
+.nm{font-weight:700;font-size:15px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.sc{font-weight:700;font-size:14px;color:var(--red);font-variant-numeric:tabular-nums;background:#fbeceb;border-radius:6px;padding:2px 7px}
+.sc.lo{color:var(--mute);background:#f3efeb}
 .srch{display:block}
-#hint{font-size:13px;color:var(--mute);min-height:1.2em;margin-top:-4px}
+#hint{font-size:12px;color:var(--mute);margin-top:-2px}
+#hint:empty{display:none}
 #hint b{color:var(--red)}
 #more{padding:10px 16px;font-size:13px;color:var(--mute)}
 #map{height:100%}
@@ -71,7 +80,7 @@ input[type=search],select{font:inherit;font-size:16px;width:100%;padding:8px 10p
 .leaflet-tooltip.lbl::before{display:none}
 .leaflet-popup-content{font-family:inherit;margin:10px 12px}
 #openmap,#back{display:none}
-@media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:100%}#map{display:none}#side{grid-row:1;border-right:0}body.mapview #map{display:block;position:fixed!important;inset:0;height:auto;z-index:5}#back{position:fixed;z-index:1000;top:calc(10px + env(safe-area-inset-top,0px));right:10px;font-family:inherit;font-weight:700;font-size:15px;line-height:1;padding:12px 16px;border:0;border-radius:99px;background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}body.mapview #back{display:block}#openmap{display:block;margin-left:auto;font-family:inherit;font-weight:700;font-size:14px;line-height:1;padding:9px 14px;min-height:36px;border:0;border-radius:99px;background:#fff;color:var(--red);cursor:pointer}header{padding:8px 12px 8px 16px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}h1{font-size:16px}#cnt{margin:0;font-size:12px;order:3;width:100%}.ctl{padding:8px 12px;gap:6px}input[type=search],select{padding:6px 10px}#hint{margin-top:-2px;font-size:12px}#hint:empty{display:none}#hubs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}#hubs button,#scenes button{flex:none;padding:3px 9px}#scenes{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.rng{font-size:12px}#list li{padding:9px 12px;gap:8px}.sub{font-size:11px}}
+@media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:100%}#map{display:none}#side{grid-row:1;border-right:0}body.mapview #map{display:block;position:fixed!important;inset:0;height:auto;z-index:5}#back{position:fixed;z-index:1000;top:calc(10px + env(safe-area-inset-top,0px));right:10px;font-family:inherit;font-weight:700;font-size:15px;line-height:1;padding:12px 16px;border:0;border-radius:99px;background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}body.mapview #back{display:block}#openmap{display:block;margin-left:auto;font-family:inherit;font-weight:700;font-size:14px;line-height:1;padding:9px 14px;min-height:36px;border:0;border-radius:99px;background:#fff;color:var(--red);cursor:pointer}header{padding:8px 12px 8px 16px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}h1{font-size:16px}#cnt{margin:0;font-size:12px;order:3;width:100%}.ctl{padding:8px 12px;gap:6px}input[type=search],select{padding:6px 10px}#hint{margin-top:-2px;font-size:12px}#hint:empty{display:none}#hubs{display:flex!important;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}#hsel{display:none}.row{grid-template-columns:1fr 1fr}#list li .x{display:block;padding:6px 8px;min-height:32px;font-size:12px}header{align-items:center}#cnt{margin-left:0}h1{white-space:normal}#hubs button,#scenes button{flex:none;padding:3px 9px}#scenes{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.rng{font-size:12px}#list li{padding:9px 12px;gap:8px}.sub{font-size:11px}}
 </style>
 </head>
 <body>
@@ -81,9 +90,9 @@ input[type=search],select{font:inherit;font-size:16px;width:100%;padding:8px 10p
 <div class="srch"><input id="q" type="search" placeholder="例：薬院でデート向けの落ち着いたイタリアン" enterkeyhint="search"></div>
 <div id="hint"></div>
 <div id="hubs"></div>
+<div class="row"><select id="hsel" aria-label="エリア"></select><select id="g" aria-label="ジャンル"><option value="">全ジャンル</option></select><select id="sort"><option value="r">おすすめ順</option><option value="s">点数順</option><option value="n">名前順</option></select></div>
 <div id="scenes"></div>
-<div class="row"><select id="g"><option value="">すべてのジャンル</option></select><select id="sort"><option value="r">おすすめ順</option><option value="s">点数順</option><option value="n">名前順</option></select></div>
-<label class="rng">点数<input id="min" type="range" min="0" max="4.2" step="0.1" value="0"><b id="minv">指定なし</b></label>
+<label class="rng">点数で絞る<input id="min" type="range" min="0" max="4.2" step="0.1" value="0"><b id="minv">指定なし</b></label>
 </div>
 <ul id="list"></ul>
 </aside>
@@ -151,6 +160,9 @@ const hubCount=H.map((_,i)=>D.filter(d=>d.h===i).length);
 const hubOrder=H.map((_,i)=>i).sort((a,b)=>hubCount[b]-hubCount[a]);
 const hubs=document.getElementById('hubs');
 hubs.innerHTML=`<button data-h="-1">すべて<small>${D.length}</small></button>`+hubOrder.map(i=>`<button data-h="${i}">${esc(H[i])}<small>${hubCount[i]}</small></button>`).join('');
+const hsel=document.getElementById('hsel');
+hsel.innerHTML=`<option value="-1">全エリア（${D.length}）</option>`+hubOrder.map(i=>`<option value="${i}">${esc(H[i])}（${hubCount[i]}）</option>`).join('');
+hsel.addEventListener('change',()=>{st.hub=+hsel.value;auto.hub=false;render(true)});
 const scenes=document.getElementById('scenes');
 scenes.innerHTML=CHIP.map(n=>{const i=SC.findIndex(x=>x[0]===n);return `<button type="button" data-sc="${i}">${esc(n)}</button>`}).join('');
 scenes.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.sc;
@@ -166,6 +178,10 @@ function fitCur(){if(cur.length)map.fitBounds(L.latLngBounds(cur.map(d=>[d.lat,d
 function showMap(on,then){document.body.classList.toggle('mapview',on);if(on){if(location.hash!=='#map')history.pushState(null,'','#map');requestAnimationFrame(()=>{map.invalidateSize();if(then)then();else if(needFit)fitCur();labels()})}else if(location.hash==='#map')history.back()}
 function labels(){lab.clearLayers();if(map.getZoom()<15)return;const b=map.getBounds().pad(.1);for(const d of cur){if(!b.contains([d.lat,d.lng]))continue;lab.addLayer(L.tooltip({permanent:true,direction:'right',offset:[7,0],className:'lbl',interactive:false}).setLatLng([d.lat,d.lng]).setContent(esc(d.n)))}}
 map.on('moveend',labels);
+const hl=(d,on)=>{const m=mk[d.i];m.setStyle(on?{radius:12,weight:3,color:'#1b1714'}:{radius:d.s>=3.7?8:6,weight:1.5,color:'#fff'});if(on)m.bringToFront()};
+let hov=null;
+function selRow(i,scroll){for(const x of list.querySelectorAll('.sel'))x.classList.remove('sel');const li=list.querySelector('li[data-i="'+i+'"]');if(li){li.classList.add('sel');if(scroll)li.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+D.forEach(d=>mk[d.i].on('click',()=>{if(!phone())selRow(d.i,true)}));
 function render(fit){
  const qq=st.q.trim().toLowerCase();
  const act=scActive(),useSc=act.length>0||st.yen>0;
@@ -174,10 +190,10 @@ function render(fit){
  cur.sort(st.sort==='n'?(a,b)=>a.n.localeCompare(b.n,'ja'):st.sort==='r'&&useSc?(a,b)=>b.m-a.m||b.s-a.s:(a,b)=>b.s-a.s);
  for(const b of scenes.children)b.classList.toggle('on',act.includes(+b.dataset.sc));
  layer.clearLayers();cur.forEach(d=>layer.addLayer(mk[d.i]));
- for(const b of hubs.children)b.classList.toggle('on',+b.dataset.h===st.hub);
+ for(const b of hubs.children)b.classList.toggle('on',+b.dataset.h===st.hub);hsel.value=st.hub;
  minv.textContent=st.min>0?(+st.min).toFixed(1)+'+':'指定なし';
  cnt.textContent=`${cur.length}件を表示／保存 ${D.length-D.filter(d=>hid.has(d.p)).length}件`;
- const row=(d,b)=>`<li data-i="${d.i}"><span class="dot" style="background:${COL[d.g]}"></span><div><div class="nm">${esc(d.n)}</div><div class="sub">${esc(G[d.g])}・${esc(d.st)}${d.bd>=0?'・夜'+yenTxt(d.bd):''}</div>${d.why.length?'<div class="why">'+d.why.slice(0,4).map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':''}</div><span class="sc">${d.s?d.s.toFixed(2):'—'}</span>${b}</li>`;
+ const row=(d,b)=>`<li data-i="${d.i}"><span class="dot" style="background:${COL[d.g]}"></span><div><div class="nm">${esc(d.n)}</div><div class="sub">${esc(G[d.g])}・${esc(d.st)}${d.bd>=0?'・夜'+yenTxt(d.bd):''}</div>${d.why.length?'<div class="why">'+d.why.slice(0,4).map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':''}</div><div class="rt">${b}<span class="sc${d.s>=3.5?'':' lo'}">${d.s?d.s.toFixed(2):'—'}</span></div></li>`;
  const hidD=D.filter(d=>hid.has(d.p));
  if(showHid){list.innerHTML='<li id="hidhead" data-back="1">‹ 一覧に戻る　削除した店 '+hidD.length+'件</li>'+hidD.map(d=>row(d,`<button class="x" type="button" data-res="${d.i}">戻す</button>`)).join('')+(hidD.length?'':'<li id="more">削除した店はありません</li>');labels();return}
  const shown=cur.slice(0,300);
@@ -244,7 +260,9 @@ list.addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(x){e
  const rs=e.target.closest('[data-res]');if(rs){unhide(D[+rs.dataset.res]);return}
  if(e.target.closest('[data-showhid]')){showHid=true;render(false);list.scrollTop=0;return}
  if(e.target.closest('[data-back]')){showHid=false;render(false);return}
- const li=e.target.closest('li[data-i]');if(showHid)return;if(!li)return;const d=D[+li.dataset.i];const go=()=>{map.setView([d.lat,d.lng],17);mk[d.i].openPopup()};if(phone())showMap(true,go);else go();for(const x of list.querySelectorAll('.sel'))x.classList.remove('sel');li.classList.add('sel')});
+ const li=e.target.closest('li[data-i]');if(showHid)return;if(!li)return;const d=D[+li.dataset.i];const go=()=>{map.setView([d.lat,d.lng],17);mk[d.i].openPopup()};if(phone())showMap(true,go);else go();selRow(d.i,false)});
+list.addEventListener('mouseover',e=>{const li=e.target.closest('li[data-i]');const d=li&&!showHid?D[+li.dataset.i]:null;if(d===hov)return;if(hov)hl(hov,false);hov=d;if(d)hl(d,true)});
+list.addEventListener('mouseleave',()=>{if(hov)hl(hov,false);hov=null});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 sbLoad();
 render(st.hub>=0||st.g!==''||!!st.q);
