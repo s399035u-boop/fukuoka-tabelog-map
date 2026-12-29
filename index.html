@@ -99,11 +99,11 @@ input[type=search],select{font:inherit;font-size:14px;width:100%;padding:7px 10p
 <div id="map"></div>
 <button id="back" type="button">‹ 一覧に戻る</button>
 <div id="toast" role="status"><span id="tmsg"></span><button id="undo" type="button">元に戻す</button></div>
-<script src="data.js"></script>
+<script src="data.js?v=16"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const COL=["#8c5a2b","#e0a100","#d7261e","#2e8b57","#1f5fa8","#c2571a","#b8336a","#7a4b9a","#355c7d","#1e9bb0","#6d2e46","#8b1e1e","#5b7d2b","#d46a8a","#b07d00","#e07b9b","#7d7d7d"];
+const COL=["#8c5a2b","#e0a100","#d7261e","#2e8b57","#1f5fa8","#c2571a","#b8336a","#7a4b9a","#355c7d","#1e9bb0","#6d2e46","#8b1e1e","#5b7d2b","#d46a8a","#b07d00","#e07b9b","#7d7d7d","#6b3fa0","#c9a227"];
 const D=R.map((r,i)=>({i,n:r[0],g:r[1],h:r[2],st:S[r[3]],s:r[4],p:r[5],u:'https://tabelog.com/fukuoka/'+r[5]+'/',lat:r[6],lng:r[7],t:typeof T!=='undefined'&&T[i]?T[i][0]:'',bd:typeof T!=='undefined'&&T[i]?T[i][1]:-1,bl:typeof T!=='undefined'&&T[i]?T[i][2]:-1,m:0,why:[]}));
 const st={hub:-1,g:'',q:'',min:0,sort:'s',scT:[],scC:[],yen:0};
 try{Object.assign(st,JSON.parse(localStorage.getItem('fkmap')||'{}'))}catch(e){}
@@ -169,7 +169,8 @@ scenes.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)ret
  if(scActive().includes(i)){st.scC=st.scC.filter(x=>x!==i);st.scT=st.scT.filter(x=>x!==i)}else st.scC.push(i);
  if(scActive().length){if(st.sort==='s')st.sort='r'}else if(st.sort==='r')st.sort='s';sort.value=st.sort;render(true)});
 const gs=document.getElementById('g');
-gs.innerHTML+=G.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join('');
+const GORD=[0,4,1,12,5,18,11,17,13,2,9,7,14,3,8,6,10,15,16].filter(i=>G[i]);
+gs.innerHTML+=GORD.map(i=>`<option value="${i}">${esc(G[i])}</option>`).join('');
 const q=document.getElementById('q'),min=document.getElementById('min'),minv=document.getElementById('minv'),sort=document.getElementById('sort'),list=document.getElementById('list'),cnt=document.getElementById('cnt');
 q.value=st.q;gs.value=st.g;min.value=st.min;sort.value=st.sort;
 let cur=[],needFit=false;
@@ -213,7 +214,7 @@ const PL=[];H.forEach((h,i)=>{if(h.startsWith('その他'))return;PL.push([h,i])
 Object.keys(SH).forEach(s=>{if(!/その他/.test(s))PL.push([s,SH[s]])});
 Object.entries(AL).forEach(([k,v])=>PL.push([k,H.indexOf(v)]));
 PL.sort((a,b)=>b[0].length-a[0].length);
-const GW=[['ラーメン・麺','ラーメン|らーめん|拉麺|中華そば|つけ麺|担々麺'],['寿司','寿司|鮨|鮓|すし|スシ|お寿司'],['焼肉・ホルモン','焼肉|やきにく|焼き肉|ホルモン'],['もつ鍋・鍋','もつ鍋|モツ鍋|しゃぶしゃぶ|鍋'],['焼き鳥・鳥料理','焼き鳥|焼鳥|やきとり|水炊き|水たき|鶏|鳥料理'],['洋食・肉料理','洋食|ステーキ|とんかつ|トンカツ|ハンバーグ|鉄板焼き?|肉料理|ハンバーガー'],['カレー','カレー'],['そば・うどん','蕎麦|そば|うどん'],['海鮮','海鮮|魚|牡蠣|カキ'],['和食・日本料理','和食|日本料理|割烹|天ぷら|天麩羅|うなぎ|鰻|おでん|小料理|懐石'],['居酒屋','居酒屋|飲み屋|酒場|立ち飲み'],['イタリアン','イタリアン|イタリア|パスタ|ピザ|ピッツァ'],['フレンチ・ビストロ','フレンチ|ビストロ|フランス'],['中華・アジア','中華|四川|餃子|韓国|タイ料理|エスニック|アジア|台湾'],['バー・ワイン','ワイン|バー'],['カフェ・スイーツ・パン','カフェ|喫茶|スイーツ|パン|ケーキ|甘味|珈琲|コーヒー']].map(([g,w])=>[G.indexOf(g),new RegExp(w)]);
+const GW=[['ラーメン・麺','ラーメン|らーめん|拉麺|中華そば|つけ麺|担々麺'],['寿司','寿司|鮨|鮓|すし|スシ|お寿司'],['焼肉・ホルモン','焼肉|やきにく|焼き肉|ホルモン'],['もつ鍋','もつ鍋|モツ鍋|もつなべ'],['水炊き','水炊き|水たき|水だき|みずたき'],['鍋・しゃぶしゃぶ','しゃぶしゃぶ|すき焼き|すきやき|鍋'],['焼き鳥・鳥料理','焼き鳥|焼鳥|やきとり|鶏|鳥料理'],['洋食・肉料理','洋食|ステーキ|とんかつ|トンカツ|ハンバーグ|鉄板焼き?|肉料理|ハンバーガー'],['カレー','カレー'],['そば・うどん','蕎麦|そば|うどん'],['海鮮','海鮮|魚|牡蠣|カキ'],['和食・日本料理','和食|日本料理|割烹|天ぷら|天麩羅|うなぎ|鰻|おでん|小料理|懐石'],['居酒屋','居酒屋|飲み屋|酒場|立ち飲み'],['イタリアン','イタリアン|イタリア|パスタ|ピザ|ピッツァ'],['フレンチ・ビストロ','フレンチ|ビストロ|フランス'],['中華・アジア','中華|四川|餃子|韓国|タイ料理|エスニック|アジア|台湾'],['バー・ワイン','ワイン|バー'],['カフェ・スイーツ・パン','カフェ|喫茶|スイーツ|パン|ケーキ|甘味|珈琲|コーヒー']].map(([g,w])=>[G.indexOf(g),new RegExp(w)]);
 const z2h=s=>s.replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
 let auto={};
 function parse(raw){

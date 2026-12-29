@@ -1,0 +1,12 @@
+const fs=require('fs');const f=process.argv[2];let src=fs.readFileSync(f,'utf8');
+const ctx={};new Function('ctx',src.replace(/const (\w)=/g,'ctx.$1=')+';')(ctx);
+const MOTSU=['40049677','40014757','40004307','40045348','40040770','40034704','40049915','40001924','40020321','40049686','40000463','40024061','40067257','40056861'];
+const MIZU=['40000010','40021290','40000986','40062260','40037654','40000007','40000122','40033524','40024546','40033510','40044969','40001973','40070625'];
+const G=ctx.G;G[13]='鍋・しゃぶしゃぶ';G.push('もつ鍋','水炊き');
+let a=0,b=0,miss=[];
+const ids=new Set(ctx.R.map(r=>r[5].split('/').pop()));
+[...MOTSU,...MIZU].forEach(i=>{if(!ids.has(i))miss.push(i)});
+ctx.R.forEach(r=>{const id=r[5].split('/').pop();if(MOTSU.includes(id)){r[1]=17;a++}else if(MIZU.includes(id)){r[1]=18;b++}});
+src=src.replace(/const G=\[[^\]]*\];/,'const G='+JSON.stringify(G)+';');
+src=src.replace(/const R=\[[\s\S]*?\]\];/,m=>'const R=[\n'+ctx.R.map(r=>JSON.stringify(r)).join(',\n')+'];');
+fs.writeFileSync(f,src);console.log({motsu:a,mizu:b,miss,nabe:ctx.R.filter(r=>r[1]==13).length});
